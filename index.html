@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Launch27 — HCDD Job HQ</title>
+    <meta
+      name="description"
+      content="Application tracker for Penn State HCDD grads targeting Summer 2027 internships and 2027 new-grad roles, with a Boston focus."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">Launch<span>27</span></div>
+          <p class="brand-sub">
+            Your job HQ for Summer 2027 internships + 2027 new-grad roles — built around HCDD,
+            digital media trends &amp; analytics, and a Boston-first search (with dream companies
+            included).
+          </p>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="btn-import" type="button">Import progress</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+          <button class="btn" id="btn-reset" type="button">Reset progress</button>
+          <button class="btn btn-accent" id="btn-export" type="button">Export CSV + backup</button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Application progress">
+        <div class="stat">
+          <div class="stat-label">Applied</div>
+          <div class="stat-value" id="stat-applied">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">In interviews</div>
+          <div class="stat-value" id="stat-interviews">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Offers</div>
+          <div class="stat-value" id="stat-offers">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">This week</div>
+          <div class="stat-value" id="stat-week">0</div>
+        </div>
+      </section>
+
+      <section class="profile">
+        <div class="card">
+          <h2 id="profile-name">Profile</h2>
+          <p id="profile-line"></p>
+          <p style="margin-bottom: 0.4rem; color: var(--ink-soft); font-weight: 600">
+            Best role families for you
+          </p>
+          <div class="chips" id="profile-chips"></div>
+          <p style="margin: 0.9rem 0 0.35rem; color: var(--ink-soft); font-weight: 600">
+            Why these companies were picked
+          </p>
+          <ul id="profile-strengths" style="margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.92rem"></ul>
+        </div>
+        <div class="card">
+          <h2>When to apply</h2>
+          <p>Graduating May 2027 — start now, peak push Aug–Oct 2026.</p>
+          <ul class="timeline">
+            <li>
+              <time>Now–Jul 2026</time>
+              <span>Portfolio polish, alerts, Talent Hubs, networking</span>
+            </li>
+            <li>
+              <time>Aug–Oct 2026</time>
+              <span>Summer 2027 internship applications (big tech + Boston)</span>
+            </li>
+            <li>
+              <time>Nov–Feb 2027</time>
+              <span>Later cycles, agencies, media, keep interviewing</span>
+            </li>
+            <li>
+              <time>Mar–May 2027</time>
+              <span>2027 new-grad full-time roles + conversion offers</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab active" data-tab="internship" type="button">
+          Summer 2027 Internships
+        </button>
+        <button class="tab" data-tab="newgrad" type="button">2027 New Grad Jobs</button>
+        <button class="tab" data-tab="dream" type="button">Dream Companies</button>
+        <button class="tab" data-tab="tracker" type="button">Full Tracker</button>
+        <button class="tab" data-tab="weekly" type="button">Weekly Plan</button>
+      </nav>
+
+      <div class="toolbar" id="filters-bar">
+        <input
+          class="search"
+          id="search"
+          type="search"
+          placeholder="Search company, role, industry…"
+          aria-label="Search"
+        />
+        <select class="select" id="filter-fit" aria-label="Filter by fit">
+          <option value="all">All fit levels</option>
+          <option value="high">High match</option>
+          <option value="strong">Strong</option>
+          <option value="good">Good</option>
+          <option value="stretch">Dream / stretch</option>
+        </select>
+        <select class="select" id="filter-industry" aria-label="Filter by industry">
+          <option value="all">All industries</option>
+        </select>
+        <label class="toggle">
+          <input type="checkbox" id="filter-boston" />
+          Boston area only
+        </label>
+      </div>
+
+      <section class="panel active" id="panel-internship">
+        <p style="color: var(--muted); margin: 0 0 0.75rem">
+          Showing <strong id="count-internship">0</strong> internship / co-op targets. Mark Applied
+          as you go — progress saves in this browser.
+        </p>
+        <div class="job-grid" id="list-internship"></div>
+      </section>
+
+      <section class="panel" id="panel-newgrad">
+        <p style="color: var(--muted); margin: 0 0 0.75rem">
+          Showing <strong id="count-newgrad">0</strong> new-grad / early-career targets for post–May
+          2027 starts.
+        </p>
+        <div class="job-grid" id="list-newgrad"></div>
+      </section>
+
+      <section class="panel" id="panel-dream">
+        <p style="color: var(--muted); margin: 0 0 0.75rem">
+          Showing <strong id="count-dream">0</strong> dream / stretch employers (Apple, Google,
+          Amazon, Meta, Microsoft, J&amp;J…). Unlikely ≠ don’t apply.
+        </p>
+        <div class="job-grid" id="list-dream"></div>
+      </section>
+
+      <section class="panel" id="panel-tracker">
+        <p style="color: var(--muted); margin: 0 0 0.75rem">
+          Master sheet — company, roles, pay window, careers link, applied, stages, offer, notes.
+          Export anytime for spreadsheets.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Best role(s) for HCDD</th>
+                <th>Industry</th>
+                <th>Location</th>
+                <th>Salary estimate</th>
+                <th>Typical open window</th>
+                <th>Typical deadline</th>
+                <th>Careers page</th>
+                <th>Applied</th>
+                <th>Interview stages</th>
+                <th>Offer</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-weekly">
+        <div class="week-grid" id="weekly-goals"></div>
+        <h2 style="font-family: var(--font-display); font-size: 1.3rem">Applications this week</h2>
+        <div class="week-grid" id="week-apps"></div>
+      </section>
+
+      <p class="footer-note">
+        Launch27 · Salaries and windows are estimates based on recent cycles (2025–2026) and may
+        change. Always verify on the official careers page. Progress is stored locally in your
+        browser (export backups before clearing site data).
+      </p>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
